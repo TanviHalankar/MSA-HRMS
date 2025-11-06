@@ -20,4 +20,16 @@ Thumbs.db
 # Env
 .env
 
+# Sensitive files
+*.pem
+*.key
+ssh/
+hrms-key*.pem
+
+# Node modules
+node_modules/
+
+# Build artifacts
+frontend/build/
+frontend/.env.local
 

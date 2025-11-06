@@ -1,0 +1,54 @@
+name: Simple CI - Build & Test
+
+# Trigger on every push and pull request
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: 📥 Checkout code
+      uses: actions/checkout@v4
+    
+    - name: ☕ Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+    
+    - name: 🔨 Build all services
+      run: |
+        echo "Building all microservices..."
+        mvn clean package -DskipTests
+    
+    - name: ✅ Run tests
+      run: |
+        echo "Running tests..."
+        mvn test
+    
+    - name: 🐳 Build Docker images
+      run: |
+        echo "Building Docker images..."
+        cd config-server && docker build -t config-server:latest .
+        cd ../eureka-server && docker build -t eureka-server:latest .
+        cd ../api-gateway && docker build -t api-gateway:latest .
+        cd ../user-service && docker build -t user-service:latest .
+        cd ../employee-service && docker build -t employee-service:latest .
+        cd ../payroll-service && docker build -t payroll-service:latest .
+        cd ../attendance-service && docker build -t attendance-service:latest .
+    
+    - name: 📋 List images
+      run: |
+        docker images | grep -E "config-server|eureka-server|api-gateway|user-service|employee-service|payroll-service|attendance-service"
+    
+    - name: ✅ Build Status
+      run: |
+        echo "✅ All services built successfully!"
+        echo "✅ All Docker images created successfully!"
+
